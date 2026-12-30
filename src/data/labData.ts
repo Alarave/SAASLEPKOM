@@ -1,5 +1,13 @@
 export type HealthStatus = 'Normal' | 'Peringatan' | 'Kritis' | 'Baik';
 
+export interface ServiceSlaItem {
+  priority: string;
+  badgeClass: string;
+  condition: string;
+  responseTime: string;
+  resolutionTime: string;
+}
+
 export interface ServiceItem {
   id: string;
   name: string;
@@ -9,6 +17,11 @@ export interface ServiceItem {
   overview: string;
   owner: string;
   users: string;
+  eligibleUsers: string;
+  inScope: string[];
+  outOfScope: string[];
+  requestChannel: string;
+  slaItems: ServiceSlaItem[];
   configurationItems: string[];
   dependencies: string[];
   operatingHours: string;
@@ -44,13 +57,39 @@ export const SERVICES: ServiceItem[] = [
     id: 'LAB-01',
     name: 'Penyediaan Komputer Praktikum dan Ujian',
     category: 'Infrastruktur',
-    shortDescription: 'Menyediakan komputer untuk praktikum dan ujian.',
+    shortDescription: 'Ajukan penyiapan PC yang tersedia untuk praktikum, ujian, atau sertifikasi LSP.',
     fullDescription:
       'Menyediakan unit komputer desktop siap pakai untuk mendukung kegiatan praktikum mata kuliah berbasis komputer, ujian tengah/akhir, serta sertifikasi kompetensi LSP di Laboratorium Komputer F4112.',
     overview:
       'Layanan inti penyediaan perangkat keras komputasi (PC, monitor, keyboard, mouse, dan meja kerja) yang siap digunakan oleh mahasiswa, dosen, dan peserta ujian.',
     owner: 'Universitas Gunadarma / Penanggung Jawab Lab F4112',
     users: 'Mahasiswa, Dosen, Asisten Laboratorium, Laboran VMLepkom, Peserta LSP',
+    eligibleUsers: 'Mahasiswa, dosen, asisten laboratorium, laboran VMLepkom, dan peserta sertifikasi LSP.',
+    inScope: [
+      'Penyediaan unit PC, monitor, keyboard, mouse, dan meja kerja lab',
+      'Penyiapan ruang PC untuk praktikum, ujian, dan sertifikasi LSP',
+    ],
+    outOfScope: [
+      'Perangkat komputer atau laptop pribadi mahasiswa',
+      'Penggunaan PC di luar jadwal sesi tanpa izin pengelola',
+    ],
+    requestChannel: 'Ajukan persiapan sesi/ujian melalui menu Ajukan Layanan (LAB-01) atau laporkan PC bermasalah di Helpdesk.',
+    slaItems: [
+      {
+        priority: 'P1 – Kritis',
+        badgeClass: 'bg-[#FEE2E2] text-[#DC2626] border-[#FECACA]',
+        condition: 'Banyak PC mati atau gangguan saat ujian',
+        responseTime: '5 Menit',
+        resolutionTime: '1 Jam atau pindah ke PC cadangan',
+      },
+      {
+        priority: 'P2 – Tinggi',
+        badgeClass: 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]',
+        condition: 'Satu unit PC mati saat praktikum reguler',
+        responseTime: '10 Menit',
+        resolutionTime: '1 Sesi praktikum',
+      },
+    ],
     configurationItems: [
       '46 Unit PC (7x Intel Core i7-12700F, 1x i7-11700F, 29x i7-10700F; 36x RAM 16GB, 2x RAM 8GB)',
       '40 Unit Monitor',
@@ -84,13 +123,39 @@ export const SERVICES: ServiceItem[] = [
     id: 'LAB-02',
     name: 'Akses Jaringan dan Internet',
     category: 'Jaringan',
-    shortDescription: 'Menyediakan koneksi LAN, internet, dan akses server kampus.',
+    shortDescription: 'Ajukan akses jaringan lab atau laporkan gangguan LAN, internet, dan VMLepkom.',
     fullDescription:
       'Menyediakan konektivitas jaringan lokal (LAN) berkecepatan tinggi, akses internet, dan koneksi ke server kampus serta Virtual Machine (VMLepkom) untuk seluruh komputer praktikum.',
     overview:
       'Infrastruktur jaringan kabel terstruktur menggunakan 2 unit Switch Hub 24-Port Gigabit Ethernet dan 40 kabel LAN aktif.',
     owner: 'Universitas Gunadarma / Penanggung Jawab Lab F4112',
     users: 'Mahasiswa, Dosen, Asisten Laboratorium',
+    eligibleUsers: 'Mahasiswa, dosen, dan asisten laboratorium.',
+    inScope: [
+      'Konektivitas LAN kabel terstruktur (40 titik aktif) dan switch gigabit lab',
+      'Akses internet dan koneksi server kampus / VMLepkom',
+    ],
+    outOfScope: [
+      'Gangguan jaringan pribadi atau paket data seluler pengguna',
+      'Perangkat Wi-Fi di luar ruang Laboratorium F4112',
+    ],
+    requestChannel: 'Ajukan kebutuhan akses jaringan sesi di Ajukan Layanan (LAB-02) atau laporkan gangguan koneksi di Helpdesk.',
+    slaItems: [
+      {
+        priority: 'P1 – Kritis',
+        badgeClass: 'bg-[#FEE2E2] text-[#DC2626] border-[#FECACA]',
+        condition: 'Jaringan LAN lab terputus total saat ujian',
+        responseTime: '5 Menit',
+        resolutionTime: '1 Jam',
+      },
+      {
+        priority: 'P3 – Sedang',
+        badgeClass: 'bg-[#DBEAFE] text-[#2563EB] border-[#BFDBFE]',
+        condition: 'Koneksi jaringan atau akses VM lambat namun masih dapat dipakai',
+        responseTime: '30 Menit',
+        resolutionTime: '3 Hari kerja',
+      },
+    ],
     configurationItems: [
       '40 Kabel LAN Aktif (Cat6 & RJ45)',
       '2 Unit Switch Hub 24-Port Gigabit Ethernet',
@@ -116,13 +181,39 @@ export const SERVICES: ServiceItem[] = [
     id: 'LAB-03',
     name: 'Manajemen Perangkat Lunak dan Akun Pengguna',
     category: 'Aplikasi',
-    shortDescription: 'Menyediakan sistem operasi, software praktikum, dan akun pengguna.',
+    shortDescription: 'Ajukan pemasangan aplikasi praktikum atau bantuan akses akun lokal dan VMLepkom.',
     fullDescription:
       'Mengelola instalasi sistem operasi, paket perangkat lunak praktikum pemrograman/basis data/jaringan, serta manajemen akun pengguna lokal dan VMLepkom.',
     overview:
       'Menjamin keseragaman lingkungan perangkat lunak praktikum dan ujian pada seluruh komputer aktif.',
     owner: 'Universitas Gunadarma / Penanggung Jawab Lab F4112',
     users: 'Mahasiswa, Dosen, Asisten Laboratorium',
+    eligibleUsers: 'Mahasiswa, dosen, dan asisten laboratorium.',
+    inScope: [
+      'Instalasi dan pemeliharaan software resmi praktikum (VS Code, XAMPP, Visual Studio 2012, Postman, PostgreSQL, SQL Server 2014, Packet Tracer, NetBeans, Delphi 32, WampServer 64, VM)',
+      'Pengelolaan akun lokal lab dan akses VMLepkom',
+    ],
+    outOfScope: [
+      'Instalasi aplikasi berbayar pribadi di luar daftar praktikum',
+      'Pengelolaan akun pribadi di luar sistem lab dan VMLepkom',
+    ],
+    requestChannel: 'Ajukan instalasi software praktikum atau reset akun di Ajukan Layanan (LAB-03) atau laporkan error di Helpdesk.',
+    slaItems: [
+      {
+        priority: 'P3 – Sedang',
+        badgeClass: 'bg-[#DBEAFE] text-[#2563EB] border-[#BFDBFE]',
+        condition: 'Aplikasi praktikum gagal jalan atau akun bermasalah saat sesi',
+        responseTime: '30 Menit',
+        resolutionTime: '3 Hari kerja',
+      },
+      {
+        priority: 'P4 – Rendah',
+        badgeClass: 'bg-[#F1F5F9] text-[#475569] border-[#CBD5E1]',
+        condition: 'Permintaan instalasi software tambahan atau pembaruan non-mendesak',
+        responseTime: '1 Hari kerja',
+        resolutionTime: '5 Hari kerja',
+      },
+    ],
     configurationItems: [
       'Windows 10 Pro 64-bit (32 unit) & Windows 11 Pro 64-bit (5 unit)',
       'VS Code, XAMPP, Visual Studio 2012, Postman, PostgreSQL, SQL Server 2014',
@@ -148,13 +239,39 @@ export const SERVICES: ServiceItem[] = [
     id: 'LAB-04',
     name: 'Keamanan, Backup, dan Kelangsungan Layanan',
     category: 'Keamanan',
-    shortDescription: 'Melindungi perangkat, akun, dan data serta mendukung pemulihan layanan.',
+    shortDescription: 'Minta peninjauan perlindungan sistem, backup master image, atau pemulihan layanan.',
     fullDescription:
       'Menjaga keamanan sistem, integritas data, dan kesiapan pemulihan layanan laboratorium apabila terjadi insiden perangkat keras, serangan malware, atau gangguan listrik.',
     overview:
       'Mencakup perlindungan antivirus, konfigurasi firewall, pencadangan master image, serta keamanan fisik ruang laboratorium.',
     owner: 'Universitas Gunadarma / Pengelola Lab F4112',
     users: 'Pengelola Laboratorium, Teknisi, Asisten, Praktikan',
+    eligibleUsers: 'Pengelola laboratorium, teknisi, asisten, dan praktikan.',
+    inScope: [
+      'Perlindungan perangkat lab (antivirus, kebijakan akses akun, firewall)',
+      'Pencadangan master image dan pemulihan sistem lab saat insiden',
+    ],
+    outOfScope: [
+      'Backup otomatis data pribadi praktikan (pengguna wajib menyimpan hasil kerja mandiri)',
+      'Pemulihan perangkat pribadi milik mahasiswa atau dosen',
+    ],
+    requestChannel: 'Ajukan permintaan pemulihan atau tinjauan akses sistem melalui Ajukan Layanan (LAB-04) atau laporkan insiden keamanan ke staf lab.',
+    slaItems: [
+      {
+        priority: 'P1 – Kritis',
+        badgeClass: 'bg-[#FEE2E2] text-[#DC2626] border-[#FECACA]',
+        condition: 'Insiden keamanan aktif atau sistem lab gagal pulih saat ujian',
+        responseTime: '5 Menit',
+        resolutionTime: 'RTO 1 jam (ujian)',
+      },
+      {
+        priority: 'P3 – Sedang',
+        badgeClass: 'bg-[#DBEAFE] text-[#2563EB] border-[#BFDBFE]',
+        condition: 'Permintaan tinjauan akses akun atau konfigurasi perlindungan',
+        responseTime: '30 Menit',
+        resolutionTime: '3 Hari kerja (RPO 1 hari)',
+      },
+    ],
     configurationItems: [
       'Windows Defender (definisi mutakhir, tanpa manajemen terpusat)',
       'Penyimpanan eksternal pengelola untuk master image (manual)',
@@ -169,7 +286,7 @@ export const SERVICES: ServiceItem[] = [
     statusLabel: 'Kritis (Tanpa Backup)',
     kpi: [
       { metric: 'Jadwal Backup Otomatis', baseline: 'Tidak tersedia', target: 'Terjadwal & teruji per semester' },
-      { metric: 'RTO / RPO Pemulihan', baseline: 'Menunggu Konfirmasi', target: 'Usulan RTO 1 Jam (Ujian), RPO 1 Hari' },
+      { metric: 'RTO / RPO Pemulihan', baseline: 'Menunggu Konfirmasi', target: 'RTO 1 Jam (Ujian), RPO 1 Hari' },
     ],
     recommendations: [
       'CSI-02 & CSI-04: Sediakan penyimpanan jaringan terpusat, jadwalkan backup image otomatis, dan terapkan Standard User untuk akun bersama.',
@@ -180,13 +297,53 @@ export const SERVICES: ServiceItem[] = [
     id: 'LAB-05',
     name: 'Dukungan Teknis dan Helpdesk',
     category: 'Pengguna Akhir',
-    shortDescription: 'Menangani gangguan perangkat komputer selama praktikum dan ujian.',
+    shortDescription: 'Laporkan gangguan PC, jaringan, akun, atau aplikasi yang menghambat sesi praktikum atau ujian.',
     fullDescription:
       'Memberikan bantuan teknis langsung kepada mahasiswa dan dosen yang mengalami kendala perangkat keras, jaringan, atau aplikasi selama sesi praktikum dan ujian.',
     overview:
       'Layanan dukungan teknis berjenjang 4 level mulai dari Asisten Laboratorium hingga Penanggung Jawab Lab.',
     owner: 'Universitas Gunadarma / Penanggung Jawab Lab F4112',
     users: 'Mahasiswa, Dosen',
+    eligibleUsers: 'Mahasiswa dan dosen selama sesi praktikum, ujian, atau sertifikasi LSP.',
+    inScope: [
+      'Triase dan penanganan gangguan PC, jaringan, akun, dan aplikasi milik Lab F4112',
+      'Eskalasi berjenjang L1 Asisten Lab hingga L4 Penanggung Jawab Lab',
+    ],
+    outOfScope: [
+      'Servis atau perbaikan laptop maupun perangkat pribadi mahasiswa',
+      'Bantuan teknis di luar jam operasional atau di luar ruang F4112',
+    ],
+    requestChannel: 'Buat tiket gangguan di halaman Helpdesk dengan menyertakan nomor PC/lokasi, kategori, prioritas, dan deskripsi kendala.',
+    slaItems: [
+      {
+        priority: 'P1 – Kritis',
+        badgeClass: 'bg-[#FEE2E2] text-[#DC2626] border-[#FECACA]',
+        condition: 'Kendala kritis saat ujian berlangsung',
+        responseTime: '5 Menit',
+        resolutionTime: '1 Jam atau pindah ke PC cadangan',
+      },
+      {
+        priority: 'P2 – Tinggi',
+        badgeClass: 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]',
+        condition: 'Kendala satu unit PC saat praktikum reguler',
+        responseTime: '10 Menit',
+        resolutionTime: '1 Sesi praktikum',
+      },
+      {
+        priority: 'P3 – Sedang',
+        badgeClass: 'bg-[#DBEAFE] text-[#2563EB] border-[#BFDBFE]',
+        condition: 'Kendala aplikasi atau jaringan non-penghenti',
+        responseTime: '30 Menit',
+        resolutionTime: '3 Hari kerja',
+      },
+      {
+        priority: 'P4 – Rendah',
+        badgeClass: 'bg-[#F1F5F9] text-[#475569] border-[#CBD5E1]',
+        condition: 'Pertanyaan umum atau permintaan non-mendesak',
+        responseTime: '1 Hari kerja',
+        resolutionTime: '5 Hari kerja',
+      },
+    ],
     configurationItems: [
       '3 Asisten Laboratorium (Level 1)',
       'Staf Laboratorium (Level 2)',
@@ -202,7 +359,7 @@ export const SERVICES: ServiceItem[] = [
     statusLabel: 'Peringatan (Lapor Lisan)',
     kpi: [
       { metric: 'Persentase Gangguan Tercatat', baseline: '0% (Lisan)', target: '100% tercatat di log tiket' },
-      { metric: 'Kepatuhan Waktu Respons SLA', baseline: 'Menunggu Konfirmasi', target: 'Sesuai usulan P1–P4' },
+      { metric: 'Kepatuhan Waktu Respons SLA', baseline: 'Menunggu Konfirmasi', target: 'Sesuai target P1–P4' },
     ],
     recommendations: [
       'CSI-04: Terapkan portal/formulir tiket digital di setiap sesi dan tetapkan klasifikasi prioritas P1–P4.',
@@ -213,13 +370,46 @@ export const SERVICES: ServiceItem[] = [
     id: 'LAB-06',
     name: 'Fasilitas Ruang dan Penunjang Pengajaran',
     category: 'Infrastruktur',
-    shortDescription: 'Menyediakan ruangan, listrik, AC, proyektor, dan fasilitas pendukung pengajaran.',
+    shortDescription: 'Minta pengecekan ruang, listrik, AC, proyektor, dan kabel HDMI sebelum sesi.',
     fullDescription:
       'Menyediakan sarana dan prasarana ruang laboratorium yang nyaman, kelistrikan memadai, pendingin ruangan, serta perangkat audio-visual untuk menunjang proses pengajaran.',
     overview:
       'Fasilitas fisik ruang berukuran 8 × 10 m dengan kapasitas 41 kursi, proyektor LCD, dan sistem pendingin sentral.',
     owner: 'Universitas Gunadarma / Penanggung Jawab Lab F4112',
     users: 'Mahasiswa, Dosen',
+    eligibleUsers: 'Mahasiswa dan dosen yang menggunakan ruang Laboratorium F4112.',
+    inScope: [
+      'Penyediaan ruang lab (41 kursi), kelistrikan, AC central, proyektor LCD, layar dinding, dan kabel HDMI 10 m',
+      'Pengecekan kesiapan audio-visual sebelum sesi praktikum atau sertifikasi LSP',
+    ],
+    outOfScope: [
+      'Perbaikan fasilitas gedung di luar area ruang F4112',
+      'Peminjaman perangkat audio-visual ke luar ruangan laboratorium',
+    ],
+    requestChannel: 'Ajukan persiapan fasilitas ruang sebelum sesi di Ajukan Layanan (LAB-06) atau laporkan gangguan di Helpdesk.',
+    slaItems: [
+      {
+        priority: 'P1 – Kritis',
+        badgeClass: 'bg-[#FEE2E2] text-[#DC2626] border-[#FECACA]',
+        condition: 'Gangguan listrik total yang menghentikan ujian',
+        responseTime: '5 Menit',
+        resolutionTime: '1 Jam (koordinasi gedung)',
+      },
+      {
+        priority: 'P2 – Tinggi',
+        badgeClass: 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]',
+        condition: 'Proyektor LCD atau kabel HDMI tidak berfungsi saat sesi kelas',
+        responseTime: '10 Menit',
+        resolutionTime: '1 Sesi praktikum',
+      },
+      {
+        priority: 'P4 – Rendah',
+        badgeClass: 'bg-[#F1F5F9] text-[#475569] border-[#CBD5E1]',
+        condition: 'Permintaan pengecekan fasilitas non-mendesak',
+        responseTime: '1 Hari kerja',
+        resolutionTime: '5 Hari kerja',
+      },
+    ],
     configurationItems: [
       'Ruang Lab 8 × 10 m (~2 m² per PC)',
       '40 Stop Kontak Listrik',
@@ -259,8 +449,10 @@ export const INFRASTRUCTURE_INVENTORY = [
 
 export const IT_ASSET_SUMMARY = {
   totalValueFormatted: 'Rp 729.900.000',
+  valuationNote:
+    'Nilai estimasi belum mencakup 9 unit PC batch AST-IT-PC-005 (placeholder rekonsiliasi 46 unit fisik) yang menunggu verifikasi spesifikasi dan harga.',
   categories: [
-    { category: 'Hardware Komputer (PC Praktikan)', types: '4 Batch', units: '37 Unit (28 Aktif, 9 Tidak Aktif)', value: 'Rp 422.500.000', status: 'Peringatan' as HealthStatus },
+    { category: 'Hardware Komputer (PC Praktikan)', types: '5 Batch', units: '46 Unit (37 Aktif, 9 Tidak Aktif)', value: 'Rp 422.500.000*', status: 'Peringatan' as HealthStatus },
     { category: 'Hardware Server (Server Lokal)', types: '2 Jenis', units: '4 Unit Aktif', value: 'Rp 94.000.000', status: 'Baik' as HealthStatus },
     { category: 'Periferal (Monitor, Keyboard, Mouse)', types: '3 Jenis', units: '119 Unit Aktif', value: 'Rp 69.250.000', status: 'Baik' as HealthStatus },
     { category: 'Jaringan Komputer (Switch & Titik LAN)', types: '2 Jenis', units: '42 Titik/Unit Aktif', value: 'Rp 11.000.000', status: 'Baik' as HealthStatus },
@@ -283,6 +475,7 @@ export const KEY_IT_ASSETS: ItAssetRecord[] = [
   { id: 'AST-IT-PC-002-01', name: 'PC Praktikan Intel Core i7-11700F, RAM 16GB, SSD 512GB (Unit 8)', category: 'Perangkat Keras', value: 'Rp 13.000.000', status: 'aktif', lastMaintenance: '12/10/2026' },
   { id: 'AST-IT-PC-003-01..20', name: 'PC Praktikan Intel Core i7-10700F, RAM 16GB, SSD 256GB (Unit 9–28)', category: 'Perangkat Keras', value: 'Rp 10.500.000 / unit', status: 'aktif', lastMaintenance: '12/10/2026' },
   { id: 'AST-IT-PC-004-01..09', name: 'PC Praktikan Intel Core i7-10700F, RAM 16GB/8GB - Bermasalah/Mobo (Unit 29–37)', category: 'Perangkat Keras', value: 'Rp 10.500.000 / unit', status: 'tidak aktif', lastMaintenance: '16/10/2026' },
+  { id: 'AST-IT-PC-005-01..09', name: 'PC Praktikan (Unit 38–46, placeholder menunggu verifikasi fisik)', category: 'Perangkat Keras', value: 'Menunggu Verifikasi', status: 'aktif', lastMaintenance: 'Menunggu Verifikasi' },
   { id: 'AST-IT-SRV-001', name: 'PC Server Utama Lab LEPKOM (Master Server LAN)', category: 'Hardware Server', value: 'Rp 28.000.000', status: 'aktif', lastMaintenance: '10/10/2026' },
   { id: 'AST-IT-SRV-002-01..03', name: 'PC Server Node / Sub-Server Virtualisasi (Server 2–4)', category: 'Hardware Server', value: 'Rp 22.000.000 / unit', status: 'aktif', lastMaintenance: '10/10/2026' },
   { id: 'AST-IT-NET-01..02', name: 'Switch Hub 24-Port Gigabit Ethernet (Rack Switch 1–2)', category: 'Jaringan', value: 'Rp 3.500.000 / unit', status: 'aktif', lastMaintenance: '05/10/2026' },

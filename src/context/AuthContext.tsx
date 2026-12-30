@@ -1,24 +1,8 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-
-export type UserRole = 'mahasiswa' | 'dosen' | 'staf' | 'asisten';
-
-export interface AuthUser {
-  role: UserRole;
-  name: string;
-  identifier: string; // NPM / NIDN / ID Staf / ID Asisten
-  unit?: string;
-}
-
-interface AuthContextValue {
-  user: AuthUser | null;
-  login: (user: AuthUser) => void;
-  logout: () => void;
-  canManageStatus: boolean;
-}
+import React, { useState, useEffect } from 'react';
+import { AuthContext } from './useAuth';
+import type { AuthUser } from './useAuth';
 
 const AUTH_STORAGE_KEY = 'f4112_portal_auth_user_v1';
-
-const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(() => {
@@ -52,11 +36,3 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     </AuthContext.Provider>
   );
 };
-
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) {
-    throw new Error('useAuth harus digunakan di dalam AuthProvider');
-  }
-  return ctx;
-}

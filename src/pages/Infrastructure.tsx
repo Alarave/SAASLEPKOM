@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Monitor, MonitorOff, Server, HardDrive, Search, X, Layers } from 'lucide-react';
+import { Monitor, MonitorOff, Server, Search, X, Layers } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import {
   INFRASTRUCTURE_INVENTORY,
@@ -12,8 +12,8 @@ import type { ItAssetRecord } from '../data/labData';
 import { StatusBadge } from '../components/StatusBadge';
 
 const availabilityChartData = [
-  { name: 'Tersedia (Menyala)', count: SURVEY_METADATA.availableComputers, color: '#16A34A' },
-  { name: 'Tidak Tersedia (Mati)', count: SURVEY_METADATA.unavailableComputers, color: '#DC2626' },
+  { name: 'Tersedia (Menyala)', count: SURVEY_METADATA.availableComputers, color: '#2A6F66' },
+  { name: 'Tidak Tersedia (Mati)', count: SURVEY_METADATA.unavailableComputers, color: '#C8553D' },
 ];
 
 export const Infrastructure: React.FC = () => {
@@ -22,6 +22,15 @@ export const Infrastructure: React.FC = () => {
   const [assetSearch, setAssetSearch] = useState('');
   const [assetStatusFilter, setAssetStatusFilter] = useState<'semua' | 'aktif' | 'tidak aktif'>('semua');
   const [selectedAsset, setSelectedAsset] = useState<ItAssetRecord | null>(null);
+
+  useEffect(() => {
+    if (!selectedAsset) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedAsset(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedAsset]);
 
   const units = Array.from({ length: SURVEY_METADATA.totalComputers }, (_, i) => ({
     idx: i + 1,
@@ -115,114 +124,134 @@ export const Infrastructure: React.FC = () => {
         </div>
       </section>
 
-      {/* Grid Interaktif 46 PC */}
-      <section className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* Visualisasi interaktif proporsi 46 PC */}
+      <section className="inventory-map-panel overflow-hidden border border-[#E8DDC8] bg-[#F9F1DC] p-5 sm:p-7">
+        <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#0B1F3A] flex items-center gap-2">
-              <HardDrive className="w-5 h-5 text-[#2563EB]" />
-              <span>Peta Ketersediaan Komputer (46 Unit)</span>
-            </h2>
-            <p className="text-xs text-slate-500 mt-1">
-              Visualisasi proporsi 37 Tersedia (Hijau) dan 9 Tidak Tersedia (Merah). Nomor meja fisik spesifik belum ditetapkan dalam survei.
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-300">
+              F4112 / Snapshot survei
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <h2 className="font-display text-xl font-semibold tracking-tight text-[#28231F] sm:text-2xl">
+                Model 3D ketersediaan komputer
+              </h2>
+              <span className="border border-[#4A3B32]/20 px-2 py-1 font-mono text-[10px] text-[#70665E]">
+                {SURVEY_METADATA.totalComputers} UNIT
+              </span>
+            </div>
+            <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#70665E]">
+              Representasi proporsi status dari survei {SURVEY_METADATA.surveyDate}; bukan denah meja atau pemetaan fisik perangkat.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap gap-2 xl:justify-end">
             <button
               type="button"
               onClick={() => setPcFilter('all')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                pcFilter === 'all' ? 'bg-[#0B1F3A] text-white' : 'bg-slate-100 text-slate-600'
+              className={`border px-3 py-2 text-xs font-semibold transition-colors ${
+                pcFilter === 'all' ? 'border-[#4A3B32] bg-[#FDFDF7] text-[#28231F]' : 'border-[#4A3B32]/20 text-[#70665E] hover:border-[#4A3B32]/50 hover:text-[#28231F]'
               }`}
             >
-              Semua (46)
+              Semua ({SURVEY_METADATA.totalComputers})
             </button>
             <button
               type="button"
               onClick={() => setPcFilter('available')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              className={`border px-3 py-2 text-xs font-semibold transition-colors ${
                 pcFilter === 'available'
-                  ? 'bg-[#16A34A] text-white'
-                  : 'bg-[#DCFCE7] text-[#16A34A]'
+                  ? 'border-[#2A6F66] bg-[#A8D0C8] text-[#20564F]'
+                  : 'border-[#2A6F66]/30 text-[#2A6F66] hover:border-[#2A6F66]/60'
               }`}
             >
-              Tersedia (37)
+              Tersedia ({SURVEY_METADATA.availableComputers})
             </button>
             <button
               type="button"
               onClick={() => setPcFilter('unavailable')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              className={`border px-3 py-2 text-xs font-semibold transition-colors ${
                 pcFilter === 'unavailable'
-                  ? 'bg-[#DC2626] text-white'
-                  : 'bg-[#FEE2E2] text-[#DC2626]'
+                  ? 'border-[#C8553D] bg-[#F9E2DC] text-[#A84431]'
+                  : 'border-[#C8553D]/30 text-[#A84431] hover:border-[#C8553D]/60'
               }`}
             >
-              Tidak Tersedia (9)
+              Tidak tersedia ({SURVEY_METADATA.unavailableComputers})
             </button>
           </div>
         </div>
 
-        {/* Legenda */}
-        <div className="flex flex-wrap items-center gap-6 text-xs font-medium">
-          <span className="flex items-center gap-2">
-            <span className="w-3.5 h-3.5 rounded bg-[#16A34A] inline-block" />
-            Hijau = Tersedia (37 Unit)
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-[#4A3B32]/15 py-3 text-[11px] text-[#70665E]">
+          <span className="inline-flex items-center gap-2">
+            <span className="h-2 w-2 bg-[#2A6F66]" />
+            Tersedia saat survei
           </span>
-          <span className="flex items-center gap-2">
-            <span className="w-3.5 h-3.5 rounded bg-[#DC2626] inline-block" />
-            Merah = Tidak Tersedia (9 Unit)
+          <span className="inline-flex items-center gap-2">
+            <span className="h-2 w-2 bg-[#C8553D]" />
+            Tidak tersedia saat survei
           </span>
+          <span className="font-mono text-[#70665E]">Pilih unit untuk detail</span>
         </div>
 
-        {/* Grid */}
-        <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 gap-2.5">
-          {visibleUnits.map((u) => (
-            <button
-              key={u.idx}
-              type="button"
-              onClick={() => setSelectedUnit(u)}
-              className={`p-2.5 rounded-lg border text-center transition-all hover:-translate-y-0.5 ${
-                u.available
-                  ? 'bg-[#DCFCE7] border-[#86EFAC] text-[#16A34A] hover:border-[#16A34A]'
-                  : 'bg-[#FEE2E2] border-[#FCA5A5] text-[#DC2626] hover:border-[#DC2626]'
-              } ${selectedUnit?.idx === u.idx ? 'ring-2 ring-[#2563EB]' : ''}`}
-            >
-              {u.available ? (
-                <Monitor className="w-4 h-4 mx-auto" />
-              ) : (
-                <MonitorOff className="w-4 h-4 mx-auto" />
-              )}
-              <span className="font-mono text-[11px] font-semibold block mt-1">
-                #{u.idx < 10 ? `0${u.idx}` : u.idx}
-              </span>
-            </button>
-          ))}
+        <div className="pc-map-stage relative isolate mt-4 overflow-hidden border border-[#E8DDC8] bg-[#FDF8E8] px-3 py-8 sm:px-6 sm:py-10">
+          <div className="pc-map-floor" aria-hidden="true" />
+          <div className="pc-map-grid relative grid grid-cols-5 gap-x-2 gap-y-3 sm:grid-cols-8 sm:gap-x-3 md:grid-cols-10 lg:grid-cols-12">
+            {visibleUnits.map((u) => {
+              const unitLabel = `#${u.idx < 10 ? `0${u.idx}` : u.idx}`;
+              const statusLabel = u.available ? 'Tersedia saat survei' : 'Tidak tersedia saat survei';
+              return (
+                <button
+                  key={u.idx}
+                  type="button"
+                  onClick={() => setSelectedUnit(u)}
+                  aria-label={`Unit representatif ${unitLabel}, ${statusLabel}`}
+                  aria-pressed={selectedUnit?.idx === u.idx}
+                  className={`pc-unit-tile relative flex min-h-[66px] flex-col items-center justify-center gap-1 border px-1 py-2 text-center transition-colors ${
+                    u.available
+                      ? 'border-[#BBD9D2] bg-[#E1F0EC] text-[#2A6F66] shadow-[0_2px_0_rgba(42,111,102,0.14),0_5px_12px_rgba(74,59,50,0.08)] hover:border-[#2A6F66]'
+                      : 'border-[#E9B7AA] bg-[#F9E2DC] text-[#A84431] shadow-[0_2px_0_rgba(168,68,49,0.12),0_5px_12px_rgba(74,59,50,0.08)] hover:border-[#C8553D]'
+                  } ${
+                    selectedUnit?.idx === u.idx
+                      ? 'z-10 ring-2 ring-[#C8553D] ring-offset-2 ring-offset-[#FDF8E8]'
+                      : ''
+                  }`}
+                >
+                  <span className={`grid h-7 w-9 place-items-center border ${
+                    u.available ? 'border-[#2A6F66]/25 bg-white/65' : 'border-[#C8553D]/25 bg-white/65'
+                  }`}>
+                    {u.available ? (
+                      <Monitor className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <MonitorOff className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </span>
+                  <span className="font-mono text-[10px] font-semibold">{unitLabel}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Inspektur Unit */}
-        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="mt-4 flex flex-col justify-between gap-4 border border-[#E8DDC8] bg-[#FDFDF7] p-4 sm:flex-row sm:items-center sm:px-5">
           <div>
-            <p className="text-sm font-semibold text-[#0B1F3A]">
+            <p className="text-sm font-semibold text-[#28231F]">
               {selectedUnit
                 ? `Unit Representatif #${selectedUnit.idx < 10 ? `0${selectedUnit.idx}` : selectedUnit.idx} — ${
                     selectedUnit.available ? 'Tersedia (Menyala)' : 'Tidak Tersedia (Mati)'
                   }`
-                : 'Klik salah satu unit di atas untuk melihat status'}
+                : 'Distribusi status unit'}
             </p>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="mt-1 text-xs leading-relaxed text-[#70665E]">
               {selectedUnit
                 ? selectedUnit.available
-                  ? 'Siap digunakan untuk praktikum & ujian. Nomor meja fisik berstatus Menunggu Konfirmasi.'
-                  : 'Termasuk dalam 9 unit PC mati pada survei 16 Oktober 2026 (kendala Power/Motherboard).'
-                : 'Data berdasarkan hasil survei lapangan Laboratorium Komputer F4112.'}
+                  ? `Tercatat tersedia pada survei ${SURVEY_METADATA.surveyDate}. Nomor ini representatif, bukan lokasi meja fisik.`
+                  : `Termasuk unit tidak tersedia pada survei ${SURVEY_METADATA.surveyDate}; nomor fisik belum diverifikasi.`
+                : `Pilih tile untuk melihat status. ${SURVEY_METADATA.availableComputers} tersedia dan ${SURVEY_METADATA.unavailableComputers} tidak tersedia pada survei.`}
             </p>
           </div>
           <Link
             to="/helpdesk"
-            className="px-3.5 py-2 rounded-lg bg-[#2563EB] text-white text-xs font-semibold hover:bg-[#0B1F3A] transition-colors self-start sm:self-center"
+            className="inline-flex shrink-0 items-center justify-center border border-[#C8553D]/50 px-3.5 py-2.5 text-xs font-semibold text-[#A84431] transition-colors hover:border-[#C8553D] hover:bg-[#F9E2DC]"
           >
-            Laporkan Gangguan
+            Laporkan gangguan
           </Link>
         </div>
       </section>
@@ -237,6 +266,9 @@ export const Infrastructure: React.FC = () => {
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Estimasi total keseluruhan aset teknologi informasi (tidak termasuk furnitur, AC, dan kelistrikan gedung).
+            </p>
+            <p className="text-[11px] text-amber-700 mt-1">
+              * {IT_ASSET_SUMMARY.valuationNote}
             </p>
           </div>
           <div className="px-3.5 py-1.5 rounded-lg bg-[#0B1F3A] text-white text-xs font-semibold">
@@ -319,7 +351,8 @@ export const Infrastructure: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filteredAssets.map((asset) => (
+              {filteredAssets.length > 0 ? (
+                filteredAssets.map((asset) => (
                 <tr
                   key={asset.id}
                   onClick={() => setSelectedAsset(asset)}
@@ -343,7 +376,26 @@ export const Infrastructure: React.FC = () => {
                     />
                   </td>
                 </tr>
-              ))}
+              ))
+              ) : (
+                <tr>
+                  <td colSpan={6} className="px-5 py-10 text-center space-y-3">
+                    <p className="text-sm text-slate-500">
+                      Tidak ada aset TI yang sesuai dengan filter atau kata kunci pencarian.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAssetSearch('');
+                        setAssetStatusFilter('semua');
+                      }}
+                      className="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#0B1F3A]"
+                    >
+                      Reset Filter
+                    </button>
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -355,8 +407,12 @@ export const Infrastructure: React.FC = () => {
           className="fixed inset-0 z-50 bg-[#0B1F3A]/50 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
+          onClick={() => setSelectedAsset(null)}
         >
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 space-y-4">
+          <div
+            className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-start justify-between pb-3 border-b border-slate-100 gap-3">
               <div>
                 <span className="font-mono text-xs font-semibold text-[#2563EB]">

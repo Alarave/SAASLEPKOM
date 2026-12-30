@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Search, CheckCircle2, Clock, PlusCircle, ShieldCheck } from 'lucide-react';
+import { Search, CheckCircle2, Clock, PlusCircle, ShieldCheck, RotateCcw, AlertTriangle, ExternalLink } from 'lucide-react';
 import {
   INITIAL_SERVICE_REQUESTS,
   REQUEST_STORAGE_KEY,
 } from '../data/portalExtras';
 import type { ServiceRequest } from '../data/portalExtras';
-import { useAuth } from '../context/AuthContext';
+import { EXTERNAL_LINKS } from '../data/externalLinks';
+import { useAuth } from '../context/useAuth';
 
 const STATUS_STEPS: ServiceRequest['status'][] = [
   'Diajukan',
@@ -16,10 +17,22 @@ const STATUS_STEPS: ServiceRequest['status'][] = [
 ];
 
 export const TrackSubmissionPage: React.FC = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { canManageStatus, user } = useAuth();
-  const [searchCode, setSearchCode] = useState(searchParams.get('kode') || '');
   const [statusFilter, setStatusFilter] = useState<'Semua' | ServiceRequest['status']>('Semua');
+  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [storageWarning, setStorageWarning] = useState(false);
+  const searchCode = searchParams.get('kode') || '';
+
+  const setSearchCode = (value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (value.trim()) {
+      next.set('kode', value);
+    } else {
+      next.delete('kode');
+    }
+    setSearchParams(next, { replace: true });
+  };
 
   const [requests, setRequests] = useState<ServiceRequest[]>(() => {
     try {
@@ -30,22 +43,32 @@ export const TrackSubmissionPage: React.FC = () => {
     }
   });
 
-  useEffect(() => {
-    const k = searchParams.get('kode');
-    if (k) setSearchCode(k);
-  }, [searchParams]);
+  const persistRequests = (next: ServiceRequest[]) => {
+    setRequests(next);
+    try {
+      localStorage.setItem(REQUEST_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      setStorageWarning(true);
+    }
+  };
 
   useEffect(() => {
-    try {
-      localStorage.setItem(REQUEST_STORAGE_KEY, JSON.stringify(requests));
-    } catch {
-      // abaikan error
-    }
-  }, [requests]);
+    if (!resetModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setResetModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [resetModalOpen]);
+
+  const confirmResetDemo = () => {
+    persistRequests(INITIAL_SERVICE_REQUESTS);
+    setResetModalOpen(false);
+  };
 
   const updateRequestStatus = (id: string, nextStatus: ServiceRequest['status']) => {
-    setRequests((prev) =>
-      prev.map((req) =>
+    persistRequests(
+      requests.map((req) =>
         req.id === id
           ? {
               ...req,
@@ -93,14 +116,42 @@ export const TrackSubmissionPage: React.FC = () => {
           </p>
         </div>
 
-        <Link
-          to="/ajukan"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#2563EB] hover:bg-[#0B1F3A] text-white text-sm font-semibold transition-colors shadow-sm self-start"
-        >
-          <PlusCircle className="w-4 h-4" />
-          <span>Ajukan Layanan Baru</span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2 self-start">
+          {EXTERNAL_LINKS.trackingSheetUrl && (
+            <a
+              href={EXTERNAL_LINKS.trackingSheetUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-[#0B1F3A] text-white hover:bg-[#2563EB] text-xs font-semibold transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span>Rekap Google Sheets</span>
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => setResetModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 text-xs font-semibold transition-colors"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Reset Demo</span>
+          </button>
+          <Link
+            to="/ajukan"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#2563EB] hover:bg-[#0B1F3A] text-white text-sm font-semibold transition-colors shadow-sm"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>Ajukan Layanan Baru</span>
+          </Link>
+        </div>
       </div>
+
+      {storageWarning && (
+        <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800 flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>Penyimpanan lokal browser penuh atau diblokir. Perubahan hanya aktif selama tab ini terbuka.</span>
+        </div>
+      )}
 
       {/* Info Hak Kelola */}
       {canManageStatus ? (
@@ -245,11 +296,60 @@ export const TrackSubmissionPage: React.FC = () => {
         })}
 
         {filteredRequests.length === 0 && (
-          <div className="bg-white rounded-xl border border-slate-200 p-10 text-center text-sm text-slate-500">
-            Tidak ditemukan pengajuan dengan kata kunci tersebut.
+          <div className="bg-white rounded-xl border border-slate-200 p-10 text-center space-y-3">
+            <p className="text-sm text-slate-500">
+              Tidak ditemukan pengajuan dengan kata kunci tersebut.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchCode('');
+                setStatusFilter('Semua');
+              }}
+              className="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#0B1F3A]"
+            >
+              Reset Filter
+            </button>
           </div>
         )}
       </div>
+
+      {resetModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-[#0B1F3A]/50 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setResetModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="font-display text-lg font-bold text-[#0B1F3A]">
+              Reset Data Pengajuan Demo?
+            </h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Tindakan ini akan mengembalikan seluruh daftar pengajuan layanan di localStorage ke 3 data contoh awal.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setResetModalOpen(false)}
+                className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={confirmResetDemo}
+                className="px-4 py-2 rounded-lg bg-[#DC2626] hover:bg-red-700 text-white text-xs font-semibold"
+              >
+                Ya, Reset Data
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

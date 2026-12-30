@@ -8,17 +8,17 @@ interface StatusBadgeProps {
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, label }) => {
   const styles: Record<HealthStatus, string> = {
-    Normal: 'bg-[#DCFCE7] text-[#16A34A] border-[#BBF7D0]',
-    Baik: 'bg-[#DCFCE7] text-[#16A34A] border-[#BBF7D0]',
-    Peringatan: 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]',
-    Kritis: 'bg-[#FEE2E2] text-[#DC2626] border-[#FECACA]',
+    Normal: 'bg-[#E1F0EC] text-[#2A6F66] border-[#BBD9D2]',
+    Baik: 'bg-[#E1F0EC] text-[#2A6F66] border-[#BBD9D2]',
+    Peringatan: 'bg-[#FBF0CE] text-[#795A1B] border-[#EED995]',
+    Kritis: 'bg-[#F9E2DC] text-[#A84431] border-[#E9B7AA]',
   };
 
   const dotColors: Record<HealthStatus, string> = {
-    Normal: 'bg-[#16A34A]',
-    Baik: 'bg-[#16A34A]',
-    Peringatan: 'bg-[#F59E0B]',
-    Kritis: 'bg-[#DC2626]',
+    Normal: 'bg-[#2A6F66]',
+    Baik: 'bg-[#2A6F66]',
+    Peringatan: 'bg-[#A87922]',
+    Kritis: 'bg-[#A84431]',
   };
 
   return (

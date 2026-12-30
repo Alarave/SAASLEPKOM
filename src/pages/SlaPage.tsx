@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Info, Clock, ShieldCheck, Server, Building2 } from 'lucide-react';
+import { Clock, ShieldCheck, Server, Building2 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { SLA_TIERS, SURVEY_METADATA } from '../data/labData';
 
@@ -22,20 +22,8 @@ export const SlaPage: React.FC = () => {
           SLA &amp; Informasi
         </h1>
         <p className="text-sm text-slate-600 mt-1">
-          Usulan target waktu respons dan penyelesaian gangguan serta informasi operasional Laboratorium Komputer F4112.
+          Target waktu respons dan penyelesaian gangguan serta informasi operasional Laboratorium Komputer F4112.
         </p>
-      </div>
-
-      {/* Banner Penafian SLA */}
-      <div className="rounded-xl bg-[#FEF3C7] border border-[#FDE68A] p-4 flex items-start gap-3 text-[#78350F]">
-        <Info className="w-5 h-5 shrink-0 mt-0.5 text-[#B45309]" />
-        <div className="text-xs sm:text-sm">
-          <p className="font-semibold">Penting: Status SLA Masih Berupa Usulan (Draf 0.1)</p>
-          <p className="mt-0.5">
-            Seluruh target SLA berikut adalah usulan dalam dokumen Katalog Desain Layanan dan{' '}
-            <strong>belum merupakan SLA resmi yang disepakati</strong>.
-          </p>
-        </div>
       </div>
 
       {/* Kartu Ringkasan 4 Prioritas SLA */}
@@ -78,8 +66,8 @@ export const SlaPage: React.FC = () => {
               <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
                 <tr>
                   <th className="px-5 py-3">Prioritas</th>
-                  <th className="px-5 py-3">Waktu Respons (Usulan)</th>
-                  <th className="px-5 py-3">Waktu Penyelesaian (Usulan)</th>
+                  <th className="px-5 py-3">Waktu Respons</th>
+                  <th className="px-5 py-3">Waktu Penyelesaian</th>
                   <th className="px-5 py-3">Penjelasan Prioritas Layanan</th>
                 </tr>
               </thead>

@@ -1,322 +1,347 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Monitor,
-  CheckCircle2,
-  XCircle,
-  Gauge,
   ArrowRight,
-  Clock,
-  Layers,
-  Server,
+  ArrowUpRight,
+  AppWindow,
+  Building2,
+  CalendarDays,
+  Check,
+  CircleHelp,
+  Clock3,
   Headphones,
-  ShieldCheck,
-  CalendarCheck,
+  Monitor,
+  Network,
+  Plus,
+  Search,
+  Server,
+  ShieldAlert,
 } from 'lucide-react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { SERVICES, SURVEY_METADATA } from '../data/labData';
-import { AnimatedCounter } from '../components/AnimatedCounter';
-import { StatusBadge } from '../components/StatusBadge';
+import type { HealthStatus, ServiceItem } from '../data/labData';
+import { getCurrentSession } from '../utils/labSchedule';
+import labInteriorImage from '../assets/lab-interior-illustration.jpg';
 
-const chartData = [
-  { name: 'Tersedia (37 Unit)', value: SURVEY_METADATA.availableComputers, color: '#16A34A' },
-  { name: 'Tidak Tersedia (9 Unit)', value: SURVEY_METADATA.unavailableComputers, color: '#DC2626' },
+const iconMap: Record<ServiceItem['iconName'], React.FC<{ className?: string }>> = {
+  Monitor,
+  Network,
+  AppWindow,
+  ShieldAlert,
+  Headphones,
+  Building2,
+};
+
+const statusStyles: Record<HealthStatus, string> = {
+  Normal: 'bg-emerald-50 text-emerald-700 ring-emerald-600/10',
+  Baik: 'bg-emerald-50 text-emerald-700 ring-emerald-600/10',
+  Peringatan: 'bg-amber-50 text-amber-800 ring-amber-600/10',
+  Kritis: 'bg-rose-50 text-rose-700 ring-rose-600/10',
+};
+
+const categoryStyles: Record<ServiceItem['category'], string> = {
+  Infrastruktur: 'bg-indigo-50 text-indigo-700',
+  Jaringan: 'bg-sky-50 text-sky-700',
+  Aplikasi: 'bg-violet-50 text-violet-700',
+  Keamanan: 'bg-rose-50 text-rose-700',
+  'Pengguna Akhir': 'bg-amber-50 text-amber-800',
+};
+
+const quickStarts = [
+  {
+    title: 'Siapkan komputer untuk sesi',
+    description: 'Ajukan persiapan PC untuk praktikum, ujian, atau sertifikasi.',
+    to: '/services/LAB-01',
+    icon: Monitor,
+    label: 'LAB-01',
+    tone: 'bg-indigo-50 text-indigo-700',
+  },
+  {
+    title: 'Laporkan PC bermasalah',
+    description: 'Sertakan nomor unit dan gejala yang terlihat saat kejadian.',
+    to: '/helpdesk?category=Perangkat%20Keras%20Komputer',
+    icon: Headphones,
+    label: 'HELPDESK',
+    tone: 'bg-amber-50 text-amber-800',
+  },
+  {
+    title: 'Kendala jaringan atau VM',
+    description: 'Laporkan masalah LAN, internet, atau akses VMLepkom.',
+    to: '/services/LAB-02',
+    icon: Network,
+    label: 'LAB-02',
+    tone: 'bg-sky-50 text-sky-700',
+  },
+  {
+    title: 'Butuh software atau akun',
+    description: 'Lihat cakupan instalasi aplikasi praktikum dan akses akun.',
+    to: '/services/LAB-03',
+    icon: AppWindow,
+    label: 'LAB-03',
+    tone: 'bg-violet-50 text-violet-700',
+  },
 ];
 
 export const Dashboard: React.FC = () => {
+  const sessionInfo = getCurrentSession();
+
   return (
-    <div className="space-y-8">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0B1F3A] via-[#132E54] to-[#2563EB] text-white p-6 sm:p-10 shadow-lg">
-        <div className="hero-grid-pattern absolute inset-0 pointer-events-none" />
-        <div className="relative z-10 max-w-3xl space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-medium text-cyan-200">
-            <CalendarCheck className="w-3.5 h-3.5 text-[#06B6D4]" />
-            <span>Data Survei – {SURVEY_METADATA.surveyDate}</span>
+    <div className="space-y-10 pb-8">
+      <section className="editorial-dashboard-hero relative isolate overflow-hidden rounded-[24px] text-white">
+        <div className="hero-grid-pattern absolute inset-0 -z-10 opacity-40" />
+
+        <div className="grid gap-10 px-6 py-8 sm:px-9 sm:py-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:px-12 lg:py-12">
+          <div className="dashboard-hero-copy max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-semibold tracking-wide text-white/80">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#2A6F66]" />
+              LABORATORIUM KOMPUTER F4112
+            </div>
+            <h1 className="mt-6 max-w-xl font-display text-[2.55rem] font-semibold leading-[1.05] tracking-[-0.055em] text-[#28231F] sm:text-5xl lg:text-[3.6rem]">
+              Layanan lab yang tepat untuk kebutuhan Anda.
+            </h1>
+            <p className="mt-5 max-w-xl text-sm leading-7 text-[#70665E] sm:text-base">
+              Temukan dukungan komputer, jaringan, aplikasi, keamanan, dan fasilitas ruang—dengan cakupan layanan dan jalur pengajuan yang jelas.
+            </p>
+
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link
+                to="/ajukan"
+                className="inline-flex items-center gap-2 rounded-[10px] bg-[#C8553D] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#A84431]"
+              >
+                <Plus className="h-4 w-4" />
+                Ajukan kebutuhan
+                <ArrowRight className="ml-1 h-4 w-4" />
+              </Link>
+              <Link
+                to="/services"
+                className="inline-flex items-center gap-2 rounded-[10px] border border-[#4A3B32]/30 bg-transparent px-4 py-3 text-sm font-semibold text-[#4A3B32] transition-colors hover:bg-[#F2D06B]"
+              >
+                Jelajahi layanan
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-xs text-[#70665E]">
+              <span className="inline-flex items-center gap-2">
+                <Clock3 className="h-3.5 w-3.5" />
+                Senin–Sabtu · 07:30–21:00 WIB
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <Server className="h-3.5 w-3.5" />
+                6 layanan terdefinisi
+              </span>
+            </div>
           </div>
 
-          <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-tight">
-            Portal Manajemen Layanan F4112
-          </h1>
+          <figure className="mx-auto w-full max-w-[490px] overflow-hidden rounded-[12px] border border-white/10 bg-[#1B1C24]">
+            <div className="aspect-video overflow-hidden bg-[#1B1C24]">
+              <img
+                src={labInteriorImage}
+                alt="Ilustrasi interior laboratorium komputer dengan deretan PC dan proyektor"
+                width={1672}
+                height={941}
+                fetchPriority="high"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <figcaption className="px-4 py-4 sm:px-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold text-white">Gambaran ruang komputer</p>
+                  <p className="mt-1 text-[10px] leading-relaxed text-white/55">
+                    Ilustrasi, bukan foto kondisi aktual F4112.
+                  </p>
+                </div>
+                <span className="shrink-0 border border-white/15 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-white/65">
+                  Ilustrasi
+                </span>
+              </div>
 
-          <p className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
-            Satu Platform Terintegrasi untuk Layanan TI Laboratorium, Infrastruktur, dan Dukungan Teknis.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Link
-              to="/services"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#2563EB] hover:bg-[#06B6D4] hover:text-[#0B1F3A] text-white text-sm font-semibold transition-all duration-150 shadow-md"
-            >
-              <Layers className="w-4 h-4" />
-              <span>Jelajahi Layanan</span>
-            </Link>
-            <Link
-              to="/infrastructure"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 text-white text-sm font-semibold transition-all duration-150"
-            >
-              <Server className="w-4 h-4" />
-              <span>Lihat Infrastruktur</span>
-            </Link>
-          </div>
+              <div className="mt-4 grid grid-cols-3 divide-x divide-white/10 border-y border-white/10 py-3">
+                <div className="pr-2">
+                  <p className="text-[9px] uppercase tracking-wide text-white/45">Siap saat survei</p>
+                  <p className="mt-1 font-display text-base font-semibold text-white">
+                    {SURVEY_METADATA.availableComputers}
+                    <span className="ml-1 text-[10px] font-normal text-white/45">/ {SURVEY_METADATA.totalComputers}</span>
+                  </p>
+                </div>
+                <div className="px-3">
+                  <p className="text-[9px] uppercase tracking-wide text-white/45">Perlu cek</p>
+                  <p className="mt-1 font-display text-base font-semibold text-rose-200">
+                    {SURVEY_METADATA.unavailableComputers}
+                    <span className="ml-1 text-[10px] font-normal text-white/45">unit</span>
+                  </p>
+                </div>
+                <div className="pl-3">
+                  <p className="text-[9px] uppercase tracking-wide text-white/45">Tersedia</p>
+                  <p className="mt-1 font-display text-base font-semibold text-emerald-200">
+                    {SURVEY_METADATA.availabilityRate.toFixed(1).replace('.', ',')}%
+                  </p>
+                </div>
+              </div>
+              <p className="mt-3 text-[9px] leading-relaxed text-white/40">
+                Data survei {SURVEY_METADATA.surveyDate} · {SURVEY_METADATA.documentVersion} · bukan pemantauan langsung.
+              </p>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
-      {/* 4 Kartu KPI Utama */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Total Komputer
-            </span>
-            <div className="w-9 h-9 rounded-lg bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center">
-              <Monitor className="w-5 h-5" />
-            </div>
-          </div>
-          <p className="font-display text-3xl font-bold text-[#0B1F3A] mt-3">
-            <AnimatedCounter target={SURVEY_METADATA.totalComputers} suffix=" Unit" />
-          </p>
-          <p className="text-xs text-slate-500 mt-1">Terpasang di Laboratorium F4112</p>
-        </div>
-
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Komputer Tersedia
-            </span>
-            <div className="w-9 h-9 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">
-              <CheckCircle2 className="w-5 h-5" />
-            </div>
-          </div>
-          <p className="font-display text-3xl font-bold text-[#16A34A] mt-3">
-            <AnimatedCounter target={SURVEY_METADATA.availableComputers} suffix=" Unit" />
-          </p>
-          <p className="text-xs text-slate-500 mt-1">Menyala &amp; siap praktikum / ujian</p>
-        </div>
-
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Komputer Tidak Tersedia
-            </span>
-            <div className="w-9 h-9 rounded-lg bg-[#FEE2E2] text-[#DC2626] flex items-center justify-center">
-              <XCircle className="w-5 h-5" />
-            </div>
-          </div>
-          <p className="font-display text-3xl font-bold text-[#DC2626] mt-3">
-            <AnimatedCounter target={SURVEY_METADATA.unavailableComputers} suffix=" Unit" />
-          </p>
-          <p className="text-xs text-slate-500 mt-1">Kendala Power / Motherboard</p>
-        </div>
-
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Tingkat Ketersediaan
-            </span>
-            <div className="w-9 h-9 rounded-lg bg-[#CFFAFE] text-[#0E7490] flex items-center justify-center">
-              <Gauge className="w-5 h-5" />
-            </div>
-          </div>
-          <p className="font-display text-3xl font-bold text-[#0B1F3A] mt-3">
-            <AnimatedCounter target={SURVEY_METADATA.availabilityRate} decimals={1} suffix="%" />
-          </p>
-          <div className="w-full h-2 rounded-full bg-slate-100 mt-2.5 overflow-hidden">
-            <div
-              className="h-full bg-[#2563EB] rounded-full transition-all duration-700"
-              style={{ width: `${SURVEY_METADATA.availabilityRate}%` }}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Grafik Donat + Ringkasan Layanan */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Kartu Grafik Donat */}
-        <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+      <section aria-labelledby="quick-start-title" className="space-y-5">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-bold text-[#0B1F3A]">
-                Kondisi Komputer
-              </h2>
-              <StatusBadge status="Peringatan" label="9 PC Mati" />
-            </div>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Distribusi 46 unit PC berdasarkan survei 16 Oktober 2026
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-600">Mulai dari kebutuhan</p>
+            <h2 id="quick-start-title" className="mt-2 font-display text-2xl font-semibold tracking-tight text-[#101117] sm:text-3xl">
+              Apa yang ingin Anda selesaikan?
+            </h2>
+          </div>
+          <Link to="/panduan" className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700 hover:text-indigo-900">
+            Lihat panduan pengajuan <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {quickStarts.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.title}
+                to={item.to}
+                className="group flex min-h-[166px] flex-col rounded-[14px] border border-[#E2E5EA] bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-[0_12px_30px_rgba(16,17,23,0.07)]"
+              >
+                <div className="flex items-center justify-between">
+                  <span className={`grid h-10 w-10 place-items-center rounded-[11px] ${item.tone}`}>
+                    <Icon className="h-[18px] w-[18px]" />
+                  </span>
+                  <span className="font-mono text-[10px] font-semibold tracking-wide text-[#858A96]">{item.label}</span>
+                </div>
+                <span className="mt-5 flex items-center justify-between gap-2 text-sm font-semibold text-[#171923]">
+                  {item.title}
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[#9CA1AB] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-indigo-600" />
+                </span>
+                <span className="mt-1.5 text-xs leading-relaxed text-[#707582]">{item.description}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      <section aria-labelledby="service-catalog-title" className="space-y-5">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-600">Katalog F4112</p>
+            <h2 id="service-catalog-title" className="mt-2 font-display text-2xl font-semibold tracking-tight text-[#101117] sm:text-3xl">
+              Layanan dengan cakupan yang jelas.
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#707582]">
+              Buka detail untuk melihat siapa yang dapat mengajukan, apa yang termasuk, dan bagaimana permintaan ditangani.
             </p>
           </div>
-
-          <div className="h-56 w-full my-2 relative">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={chartData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={58}
-                  outerRadius={84}
-                  paddingAngle={3}
-                  dataKey="value"
-                  stroke="none"
-                >
-                  {chartData.map((entry, idx) => (
-                    <Cell key={`cell-${idx}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip
-                  formatter={(value) => [`${value} Unit`, 'Jumlah']}
-                  contentStyle={{
-                    borderRadius: '8px',
-                    border: '1px solid #E2E8F0',
-                    fontSize: '12px',
-                  }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="font-display text-2xl font-bold text-[#0B1F3A]">80,4%</span>
-              <span className="text-[11px] font-medium text-slate-500">Tersedia</span>
-            </div>
-          </div>
-
-          <div className="space-y-2 pt-3 border-t border-slate-100 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-slate-600">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />
-                Komputer Tersedia
-              </span>
-              <span className="font-semibold text-[#0B1F3A]">37 Unit</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-slate-600">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#DC2626]" />
-                Komputer Tidak Tersedia
-              </span>
-              <span className="font-semibold text-[#0B1F3A]">9 Unit</span>
-            </div>
-          </div>
+          <Link to="/services" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-indigo-700 hover:text-indigo-900">
+            Semua layanan <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
 
-        {/* Ringkasan Layanan */}
-        <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="font-display text-lg font-bold text-[#0B1F3A]">
-                Ringkasan Layanan (LAB-01 – LAB-06)
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Klik layanan untuk melihat detail Configuration Items &amp; KPI
-              </p>
-            </div>
-            <Link
-              to="/services"
-              className="text-xs font-semibold text-[#2563EB] hover:text-[#0B1F3A] inline-flex items-center gap-1"
-            >
-              <span>Semua Layanan</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="divide-y divide-slate-100">
-            {SERVICES.map((svc) => (
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {SERVICES.map((service) => {
+            const Icon = iconMap[service.iconName];
+            return (
               <Link
-                key={svc.id}
-                to={`/services/${svc.id}`}
-                className="py-3 px-2 -mx-2 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50 transition-colors"
+                key={service.id}
+                to={`/services/${service.id}`}
+                className="group flex min-h-[220px] flex-col rounded-[14px] border border-[#E2E5EA] bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-[0_12px_30px_rgba(16,17,23,0.07)]"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-[#DBEAFE] text-[#1E3A8A] shrink-0">
-                    {svc.id}
+                <div className="flex items-center justify-between gap-3">
+                  <span className={`grid h-10 w-10 place-items-center rounded-[11px] ${categoryStyles[service.category]}`}>
+                    <Icon className="h-[18px] w-[18px]" />
                   </span>
-                  <span className="text-sm font-medium text-[#1E293B] truncate">
-                    {svc.name}
+                  <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 ring-inset ${statusStyles[service.status]}`}>
+                    {service.statusLabel}
                   </span>
                 </div>
-                <StatusBadge status={svc.status} label={svc.statusLabel} />
+                <div className="mt-5 flex items-center gap-2">
+                  <span className="font-mono text-[10px] font-semibold tracking-wide text-indigo-600">{service.id}</span>
+                  <span className="h-1 w-1 rounded-full bg-[#C4C7CE]" />
+                  <span className="text-[10px] font-medium text-[#858A96]">{service.category}</span>
+                </div>
+                <h3 className="mt-2 font-display text-base font-semibold leading-snug text-[#171923] group-hover:text-indigo-700">
+                  {service.name}
+                </h3>
+                <p className="mt-2 flex-1 text-xs leading-relaxed text-[#707582]">{service.shortDescription}</p>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700">
+                  Lihat cakupan layanan <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
               </Link>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </section>
 
-      {/* Menu Akses Cepat + Jam Operasional */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-          <h2 className="font-display text-lg font-bold text-[#0B1F3A] mb-4">
-            Menu Akses Cepat
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            <Link
-              to="/infrastructure"
-              className="p-4 rounded-xl border border-slate-200 hover:border-[#2563EB] hover:bg-slate-50 transition-all group"
-            >
-              <Server className="w-6 h-6 text-[#2563EB] mb-2" />
-              <p className="font-display font-semibold text-sm text-[#0B1F3A] group-hover:text-[#2563EB]">
-                Peta Infrastruktur
-              </p>
-              <p className="text-xs text-slate-500 mt-1">
-                Inventaris &amp; grid 46 PC
-              </p>
+      <section className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="rounded-[18px] border border-[#E2E5EA] bg-white p-6 sm:p-8">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-600">Alur permintaan</p>
+              <h2 className="mt-2 font-display text-xl font-semibold tracking-tight text-[#101117] sm:text-2xl">
+                Dari kebutuhan ke tindak lanjut.
+              </h2>
+            </div>
+            <span className="hidden h-10 w-10 place-items-center rounded-[11px] bg-indigo-50 text-indigo-700 sm:grid">
+              <Check className="h-5 w-5" />
+            </span>
+          </div>
+          <div className="mt-7 grid gap-5 sm:grid-cols-3">
+            {[
+              { number: '01', title: 'Pilih layanan', text: 'Gunakan kebutuhan atau gejala untuk menemukan jalur yang sesuai.' },
+              { number: '02', title: 'Lengkapi konteks', text: 'Sertakan sesi, unit, aplikasi, atau kendala yang relevan.' },
+              { number: '03', title: 'Pantau tindak lanjut', text: 'Simpan nomor pengajuan untuk mengecek status penanganan.' },
+            ].map((step) => (
+              <div key={step.number} className="border-t border-[#E8E9ED] pt-4">
+                <span className="font-mono text-[11px] font-semibold text-indigo-600">{step.number}</span>
+                <h3 className="mt-2 text-sm font-semibold text-[#171923]">{step.title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#707582]">{step.text}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-7 flex flex-wrap gap-2">
+            <Link to="/ajukan" className="inline-flex items-center gap-2 rounded-[9px] bg-[#101117] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-700">
+              Ajukan layanan <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-
-            <Link
-              to="/helpdesk"
-              className="p-4 rounded-xl border border-slate-200 hover:border-[#2563EB] hover:bg-slate-50 transition-all group"
-            >
-              <Headphones className="w-6 h-6 text-[#06B6D4] mb-2" />
-              <p className="font-display font-semibold text-sm text-[#0B1F3A] group-hover:text-[#2563EB]">
-                Tiket Helpdesk
-              </p>
-              <p className="text-xs text-slate-500 mt-1">
-                Lapor gangguan &amp; eskalasi
-              </p>
-            </Link>
-
-            <Link
-              to="/sla"
-              className="p-4 rounded-xl border border-slate-200 hover:border-[#2563EB] hover:bg-slate-50 transition-all group"
-            >
-              <Clock className="w-6 h-6 text-[#F59E0B] mb-2" />
-              <p className="font-display font-semibold text-sm text-[#0B1F3A] group-hover:text-[#2563EB]">
-                SLA Layanan
-              </p>
-              <p className="text-xs text-slate-500 mt-1">
-                Target respons P1–P4
-              </p>
-            </Link>
-
-            <Link
-              to="/security"
-              className="p-4 rounded-xl border border-slate-200 hover:border-[#2563EB] hover:bg-slate-50 transition-all group"
-            >
-              <ShieldCheck className="w-6 h-6 text-[#16A34A] mb-2" />
-              <p className="font-display font-semibold text-sm text-[#0B1F3A] group-hover:text-[#2563EB]">
-                Keamanan &amp; Kontinuitas
-              </p>
-              <p className="text-xs text-slate-500 mt-1">
-                7 aspek keamanan &amp; backup
-              </p>
+            <Link to="/lacak" className="inline-flex items-center gap-2 rounded-[9px] border border-[#E2E5EA] px-4 py-2.5 text-xs font-semibold text-[#30333D] transition-colors hover:bg-[#F4F5F7]">
+              <Search className="h-3.5 w-3.5" />
+              Lacak pengajuan
             </Link>
           </div>
         </div>
 
-        <div className="lg:col-span-4 bg-[#0B1F3A] text-white rounded-xl p-6 shadow-sm flex flex-col justify-between">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 text-[#06B6D4] text-xs font-semibold uppercase tracking-wider">
-              <Clock className="w-4 h-4" />
-              <span>Jam Operasional Laboratorium</span>
-            </div>
-            <h3 className="font-display text-xl font-bold">
-              Senin – Sabtu
-            </h3>
-            <p className="text-2xl font-display font-bold text-[#06B6D4]">
-              07:30 – 21:00 WIB
+        <div className="flex flex-col justify-between rounded-[18px] bg-[#E9E9F8] p-6 sm:p-8">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-700">Informasi operasional</p>
+            <h2 className="mt-2 font-display text-xl font-semibold tracking-tight text-[#171923] sm:text-2xl">
+              Sebelum datang ke lab.
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#5C5E70]">
+              Periksa jadwal sesi dan kapasitas ruang. Informasi ini adalah panduan operasional, bukan reservasi otomatis.
             </p>
           </div>
-          <div className="pt-4 mt-4 border-t border-white/15 flex items-center justify-between text-xs text-slate-300">
-            <span>Sesi 0–4</span>
-            <span>Maks. {SURVEY_METADATA.maxPractitionersPerSession} Praktikan / Sesi</span>
+          <div className="mt-6 space-y-3">
+            <div className="flex items-start gap-3 rounded-[12px] border border-white/80 bg-white/70 p-3.5">
+              <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-indigo-700" />
+              <div>
+                <p className="text-xs font-semibold text-[#171923]">{SURVEY_METADATA.operatingHours}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#707582]">{sessionInfo.scheduleName} · kapasitas sampai {SURVEY_METADATA.maxPractitionersPerSession} praktikan per sesi.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 rounded-[12px] border border-white/80 bg-white/70 p-3.5">
+              <CircleHelp className="mt-0.5 h-4 w-4 shrink-0 text-indigo-700" />
+              <div>
+                <p className="text-xs font-semibold text-[#171923]">{sessionInfo.label}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#707582]">Jam sesi mengikuti jadwal lab; konfirmasi ketersediaan kepada pengelola.</p>
+              </div>
+            </div>
           </div>
+          <Link to="/faq" className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-800 hover:text-indigo-950">
+            Baca FAQ layanan <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
       </section>
     </div>

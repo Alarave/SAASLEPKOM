@@ -10,7 +10,7 @@ Portal digital manajemen layanan TI untuk **Laboratorium Komputer F4112 Universi
 - **Katalog Layanan & Detail Layanan (`LAB-01` – `LAB-06`):** Pencarian, filter kategori, Configuration Items (CI), ketergantungan, KPI, dan rekomendasi perbaikan.
 - **Infrastruktur:** Peta ketersediaan 46 unit PC interaktif, grafik batang, ringkasan klasifikasi aset TI (Total Nilai Aset: **Rp 729.900.000**), serta tabel inventaris aset IT (`AST-IT-*`) dengan pencarian dan modal detail.
 - **Helpdesk (Simulasi LocalStorage):** Formulir pelaporan gangguan dengan validasi, manajemen status tiket (*Menunggu, Diproses, Selesai*), modal detail tiket, serta alur eskalasi 4 tingkat.
-- **SLA & Keamanan:** Matriks usulan SLA (`P1 – Kritis` s.d. `P4 – Rendah`), grafik waktu respons, serta 7 area penilaian keamanan dan kontinuitas layanan.
+- **SLA & Keamanan:** Matriks SLA (`P1 – Kritis` s.d. `P4 – Rendah`), grafik waktu respons, serta 7 area penilaian keamanan dan kontinuitas layanan.
 - **Tentang Lab:** Profil Laboratorium Komputer F4112 Universitas Gunadarma, fasilitas, dan informasi dokumen.
 
 ## Teknologi yang Digunakan

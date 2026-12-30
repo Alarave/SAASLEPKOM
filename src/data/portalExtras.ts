@@ -1,4 +1,4 @@
-import type { UserRole } from '../context/AuthContext';
+import type { UserRole } from '../context/useAuth';
 
 export interface ServiceRequest {
   id: string;
@@ -73,7 +73,7 @@ export const SUBMISSION_GUIDE_STEPS = [
     step: '02',
     title: 'Pilih Kategori & Layanan (LAB-01 – LAB-06)',
     description:
-      'Klik tombol "+ Ajukan Layanan" dan tentukan layanan yang dibutuhkan (Penyediaan PC, Akses Jaringan, Software/Akun, Keamanan/Backup, Helpdesk, atau Fasilitas Ruang).',
+      'Klik tombol "Ajukan Layanan" dan tentukan layanan yang dibutuhkan (Penyediaan PC, Akses Jaringan, Software/Akun, Keamanan/Backup, Helpdesk, atau Fasilitas Ruang).',
   },
   {
     step: '03',
@@ -94,7 +94,7 @@ export const FAQ_ITEMS = [
     category: 'Umum & Pengajuan',
     question: 'Bagaimana cara mengajukan layanan atau persiapan praktikum di Lab F4112?',
     answer:
-      'Klik tombol "+ Ajukan Layanan" di bagian atas portal, login sesuai peran Anda (Mahasiswa/Dosen/Staf/Asisten), pilih kode layanan (LAB-01 s.d. LAB-06), lalu kirim formulir. Anda akan memperoleh kode pelacakan (REQ-2026-XXX) yang dapat dipantau di menu Lacak Pengajuan.',
+      'Klik tombol "Ajukan Layanan" di bagian atas portal, login sesuai peran Anda (Mahasiswa/Dosen/Staf/Asisten), pilih kode layanan (LAB-01 s.d. LAB-06), lalu kirim formulir. Anda akan memperoleh kode pelacakan (REQ-2026-XXX) yang dapat dipantau di menu Lacak Pengajuan.',
   },
   {
     category: 'Umum & Pengajuan',
@@ -128,8 +128,8 @@ export const FAQ_ITEMS = [
   },
   {
     category: 'SLA & Eskalasi',
-    question: 'Apakah target waktu SLA (5 menit s.d. 5 hari kerja) sudah berlaku resmi?',
+    question: 'Di mana saya bisa melihat waktu respons dan penyelesaian gangguan?',
     answer:
-      'Belum. Seluruh angka SLA pada halaman SLA & Informasi masih berstatus usulan dalam dokumen Draf 0.1 dan menunggu konfirmasi serta persetujuan resmi dari Penanggung Jawab Laboratorium.',
+      'Buka halaman SLA & Informasi untuk melihat waktu respons dan penyelesaian berdasarkan tingkat prioritas gangguan.',
   },
 ];

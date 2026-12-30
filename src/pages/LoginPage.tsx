@@ -10,8 +10,8 @@ import {
   CheckCircle2,
   ShieldAlert,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import type { UserRole } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
+import type { UserRole } from '../context/useAuth';
 
 interface RoleConfig {
   role: UserRole;

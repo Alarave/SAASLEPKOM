@@ -1,11 +1,23 @@
 import React, { useState, useMemo } from 'react';
-import { HelpCircle, Search, ChevronDown, ChevronUp } from 'lucide-react';
+import { HelpCircle, Search, ChevronDown, ChevronUp, ThumbsUp } from 'lucide-react';
 import { FAQ_ITEMS } from '../data/portalExtras';
+import { FAQ_HELPFUL_STORAGE_KEY, loadJson, saveJson } from '../data/itsmData';
 
 export const FaqPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [helpful, setHelpful] = useState<Record<string, { count: number; voted: boolean }>>(() =>
+    loadJson(FAQ_HELPFUL_STORAGE_KEY, {})
+  );
+
+  const markHelpful = (question: string) => {
+    const prev = helpful[question] || { count: 0, voted: false };
+    if (prev.voted) return;
+    const next = { ...helpful, [question]: { count: prev.count + 1, voted: true } };
+    setHelpful(next);
+    saveJson(FAQ_HELPFUL_STORAGE_KEY, next);
+  };
 
   const categories = ['Semua', ...Array.from(new Set(FAQ_ITEMS.map((item) => item.category)))];
 
@@ -68,7 +80,8 @@ export const FaqPage: React.FC = () => {
 
       {/* Daftar Accordion FAQ */}
       <div className="space-y-3">
-        {filteredFaqs.map((item, idx) => {
+        {filteredFaqs.length > 0 ? (
+          filteredFaqs.map((item, idx) => {
           const isOpen = openIndex === idx;
           return (
             <div
@@ -99,13 +112,46 @@ export const FaqPage: React.FC = () => {
               </button>
 
               {isOpen && (
-                <div className="px-6 pb-5 pt-1 pl-14 text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/50">
-                  {item.answer}
+                <div className="px-6 pb-5 pt-2 pl-14 text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/50 space-y-3">
+                  <p>{item.answer}</p>
+                  <div className="flex items-center gap-3">
+                    {helpful[item.question]?.voted ? (
+                      <span className="text-xs font-semibold text-[#16A34A]">
+                        Terima kasih atas masukannya ({helpful[item.question].count} terbantu)
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => markHelpful(item.question)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700"
+                      >
+                        <ThumbsUp className="w-3.5 h-3.5 text-[#2563EB]" />
+                        <span>Ini membantu</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
           );
-        })}
+        })
+        ) : (
+          <div className="bg-white rounded-xl border border-slate-200 p-10 text-center space-y-3">
+            <p className="text-sm text-slate-500">
+              Tidak ditemukan pertanyaan yang cocok dengan pencarian Anda.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedCategory('Semua');
+              }}
+              className="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#0B1F3A]"
+            >
+              Reset Filter
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
